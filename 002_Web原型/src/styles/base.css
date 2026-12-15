@@ -1,0 +1,84 @@
+/* 设计令牌 + 基础重置 */
+/* ==========================================================================
+   《把猫堵住》Web 原型样式
+   设计方向：纸面奶油底 + 草地棋盘 + 橘猫主角的扁平卡通；按钮做成厚底"玩具块"。
+   约束（PRD）：零外部图片 / 字体 / 音频请求 → 刻意使用系统中文字体栈。
+   ========================================================================== */
+
+:root {
+  --paper: #fbf2df;
+  --paper-deep: #f0e0c0;
+  --ink: #26331f;
+  --ink-soft: #5e6c52;
+  --ink-faint: #5f6b52; /* 相对纸面底色对比度 ≈ 5.1:1（≥ 4.5:1） */
+  --meadow: #9ad47a;
+  --meadow-edge: #70b65c;
+  --forest: #2e6b3c;
+  --forest-deep: #1f4c2b;
+  --cat: #f5a04f;
+  --cat-deep: #de7f2e;
+  --cat-line: #6e3e1e;
+  --berry: #e2543f;
+  --berry-deep: #b23c2b;
+  --honey: #f5b83d;
+  --card: #fffdf7;
+  --font: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(46, 107, 60, 0.09) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+#app {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: screen-in 0.28s ease both;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

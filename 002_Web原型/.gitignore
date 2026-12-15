@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+e2e-shots/
+*.log
+sim-report.txt
+把猫堵住-试玩包.zip

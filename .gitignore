@@ -1,0 +1,15 @@
+# 本地工具/技能缓存（不进版本库）
+.agents/
+.claude/
+skills-lock.json
+
+# 依赖与构建产物
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+
+# 自动生成的截图与打包产物
+e2e-shots/
+把猫堵住-试玩包.zip
