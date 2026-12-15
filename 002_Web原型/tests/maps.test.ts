@@ -44,8 +44,10 @@ describe('regularHexCells', () => {
 });
 
 describe('MAPS', () => {
-  it('defines exactly the 6 maps in display order', () => {
-    expect(MAPS.map((m) => m.id)).toEqual(['hex-r5', 'hex-r6', 'hex-r7', 'heart', 'star', 'cat-head']);
+  it('defines exactly the 4 maps in display order (v2.2 removed hex-r6 / hex-r7)', () => {
+    expect(MAPS.map((m) => m.id)).toEqual(['hex-r5', 'heart', 'star', 'cat-head']);
+    expect(getMap('hex-r6')).toBeUndefined();
+    expect(getMap('hex-r7')).toBeUndefined();
     expect(getMap('heart')?.name).toBe('心形');
     expect(getMap('nope')).toBeUndefined();
   });
@@ -57,14 +59,10 @@ describe('MAPS', () => {
     }
   });
 
-  it('regular hex maps have 91 / 127 / 169 cells with the cat at the centre', () => {
-    expect(getMap('hex-r5')!.board.cells).toHaveLength(91);
-    expect(getMap('hex-r6')!.board.cells).toHaveLength(127);
-    expect(getMap('hex-r7')!.board.cells).toHaveLength(169);
-    for (const id of ['hex-r5', 'hex-r6', 'hex-r7']) {
-      const b = getMap(id)!.board;
-      expect(b.cells[b.catStart]).toEqual({ q: 0, r: 0 });
-    }
+  it('the regular hex map (hex-r5) has 91 cells with the cat at the centre', () => {
+    const b = getMap('hex-r5')!.board;
+    expect(b.cells).toHaveLength(91);
+    expect(b.cells[b.catStart]).toEqual({ q: 0, r: 0 });
   });
 
   it('irregular outline maps are pure outlines of a sensible size (85–130 cells)', () => {
@@ -79,8 +77,6 @@ describe('MAPS', () => {
   it('calibrated tuning values from the simulation are filled in', () => {
     const expected: Record<string, { refSteps: number; baseScore: number; difficulty: string }> = {
       'hex-r5': { refSteps: 14, baseScore: 200, difficulty: '挑战' },
-      'hex-r6': { refSteps: 15, baseScore: 150, difficulty: '进阶' },
-      'hex-r7': { refSteps: 16, baseScore: 100, difficulty: '入门' },
       heart: { refSteps: 16, baseScore: 200, difficulty: '挑战' },
       star: { refSteps: 16, baseScore: 200, difficulty: '挑战' },
       'cat-head': { refSteps: 14, baseScore: 200, difficulty: '挑战' },

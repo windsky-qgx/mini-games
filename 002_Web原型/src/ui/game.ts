@@ -99,6 +99,7 @@ export class GameScreen {
   private undoBtn: HTMLButtonElement;
   private undoCountEl: HTMLElement;
   private pauseBtn: HTMLButtonElement;
+  private soundBtn: HTMLButtonElement;
 
   constructor(host: GameHost, map: MapConfig, restored: RestoredInit | null) {
     this.host = host;
@@ -116,6 +117,7 @@ export class GameScreen {
       this.runningSince = null;
     }
 
+    const soundOn = host.settings.soundOn;
     const el = document.createElement('section');
     el.className = 'screen screen--game';
     el.innerHTML = `
@@ -132,6 +134,7 @@ export class GameScreen {
         <button class="btn btn-undo" type="button" data-act="undo" disabled>
           ${icon('undo', 20)}<span>撤销</span><span class="undo-count" data-hud="undo">×0</span>
         </button>
+        <button class="icon-btn sound-btn" type="button" data-act="sound" aria-label="音效" aria-pressed="${soundOn}">${icon(soundOn ? 'soundOn' : 'soundOff', 20)}</button>
       </footer>
     `;
     this.el = el;
@@ -140,6 +143,7 @@ export class GameScreen {
     this.undoBtn = el.querySelector('[data-act="undo"]') as HTMLButtonElement;
     this.undoCountEl = el.querySelector('[data-hud="undo"]') as HTMLElement;
     this.pauseBtn = el.querySelector('[data-act="pause"]') as HTMLButtonElement;
+    this.soundBtn = el.querySelector('[data-act="sound"]') as HTMLButtonElement;
 
     this.view = new BoardView(this.board, (idx) => this.handleCell(idx));
     (el.querySelector('.board-wrap') as HTMLElement).appendChild(this.view.svg);
@@ -151,6 +155,11 @@ export class GameScreen {
 
     this.pauseBtn.addEventListener('click', () => this.openPause());
     this.undoBtn.addEventListener('click', () => this.handleUndo());
+    this.soundBtn.addEventListener('click', () => {
+      const on = this.host.toggleSound();
+      if (on) this.host.sfx.play('click');
+      this.updateSoundBtn();
+    });
 
     logEvent('game_start', { mapId: map.id, resumed: Boolean(restored) });
     this.updateHud();
@@ -183,6 +192,14 @@ export class GameScreen {
     this.undoCountEl.textContent = `×${this.state.undoLeft}`;
     this.undoBtn.disabled = this.locked || this.paused || !canUndo(this.state);
     this.pauseBtn.disabled = this.locked || this.state.status !== 'playing';
+    this.updateSoundBtn();
+  }
+
+  /** 让底部的音效按钮与当前设置（含暂停弹窗里的开关）保持一致 */
+  private updateSoundBtn(): void {
+    const on = this.host.settings.soundOn;
+    this.soundBtn.innerHTML = icon(on ? 'soundOn' : 'soundOff', 20);
+    this.soundBtn.setAttribute('aria-pressed', String(on));
   }
 
   private after(ms: number, fn: () => void): void {

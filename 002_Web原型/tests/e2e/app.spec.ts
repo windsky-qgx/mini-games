@@ -70,7 +70,7 @@ test('首次进入：规则提示 → 首页 → 地图选择 → 对局，落�
   // 地图选择
   await page.locator('[data-act="start"]').click();
   await expect(page.locator('.topbar-title')).toHaveText('选择地图');
-  await expect(page.locator('.map-card')).toHaveCount(6);
+  await expect(page.locator('.map-card')).toHaveCount(4);
   await page.screenshot({ path: 'e2e-shots/03-maps.png' });
 
   // 进入 hex-r5
@@ -79,6 +79,17 @@ test('首次进入：规则提示 → 首页 → 地图选择 → 对局，落�
   await expect(page.locator('[data-hud="steps"]')).toHaveText('0');
   await expect(page.locator('[data-hud="time"]')).toHaveText('00:00');
   await expect(page.locator('[data-act="undo"]')).toBeDisabled();
+
+  // 对局底部的音效开关：随时可一键静音/恢复，并写入设置
+  const soundBtn = page.locator('.game-foot [data-act="sound"]');
+  await expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+  await soundBtn.click();
+  await expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bc.settings') ?? '{}').soundOn)).toBe(false);
+  await page.screenshot({ path: 'e2e-shots/04b-game-muted.png' });
+  await soundBtn.click();
+  await expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bc.settings') ?? '{}').soundOn)).toBe(true);
   const catBefore = await page.locator('.board-cat').evaluate((el) => (el as SVGElement).style.transform);
 
   // 落子：步数 +1，计时开始，猫移动，撤销可用
@@ -207,17 +218,17 @@ test('胜负闭环（固定随机种子）：通关 → 胜利结算/星级/连�
   expect(errors).toEqual([]);
 });
 
-test('6 张地图均可开局，格数正确，棋盘完整落在视口内，放弃按失败处理', async ({ page }) => {
+test('4 张地图均可开局，格数正确，棋盘完整落在视口内，放弃按失败处理', async ({ page }) => {
   const errors = collectErrors(page);
   await openFresh(page);
   await dismissRules(page);
   await page.locator('[data-act="start"]').click();
   await expect(page.locator('.screen--maps')).toBeVisible();
+  await expect(page.locator('.map-card')).toHaveCount(4);
+  await expect(page.locator('[data-map="hex-r6"], [data-map="hex-r7"]')).toHaveCount(0);
 
   const expected: Array<[string, number]> = [
     ['hex-r5', 91],
-    ['hex-r6', 127],
-    ['hex-r7', 169],
     ['heart', 95],
     ['star', 97],
     ['cat-head', 101],
@@ -257,7 +268,7 @@ test('刷新后继续上一局：快照恢复棋盘、步数、猫位置、撤�
   const errors = collectErrors(page);
   await openFresh(page);
   await dismissRules(page);
-  await enterMap(page, 'hex-r6');
+  await enterMap(page, 'hex-r5');
 
   await page.locator('.tile[data-idx="0"]').click();
   await expect(page.locator('[data-hud="steps"]')).toHaveText('1');
@@ -272,7 +283,7 @@ test('刷新后继续上一局：快照恢复棋盘、步数、猫位置、撤�
   await expect(page.locator('.screen--home')).toBeVisible();
   const resume = page.locator('.screen--home [data-act="resume"]');
   await expect(resume).toContainText('继续上一局');
-  await expect(resume).toContainText('六边形·中');
+  await expect(resume).toContainText('六边形·小');
   await resume.click();
 
   await expect(page.locator('.screen--game')).toBeVisible();
@@ -420,8 +431,8 @@ test('响应式：360×640 / 768×1024 / 1440×900 无横向滚动、棋盘完�
     await page.waitForTimeout(350);
     await page.screenshot({ path: `e2e-shots/11-maps-${vp.name}.png` });
 
-    await page.locator('[data-map="hex-r7"]').click();
-    await expect(page.locator('.tile')).toHaveCount(169);
+    await page.locator('[data-map="heart"]').click();
+    await expect(page.locator('.tile')).toHaveCount(95);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), vp.name).toBeLessThanOrEqual(1);
     const box = await page.locator('.board').boundingBox();
     expect(box, vp.name).not.toBeNull();
